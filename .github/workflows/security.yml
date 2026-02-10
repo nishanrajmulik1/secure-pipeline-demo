@@ -1,0 +1,27 @@
+name: Security Scan
+
+# Trigger the scan whenever we push code
+on: [push]
+
+jobs:
+  trivy-security-scan:
+    runs-on: ubuntu-latest
+    steps:
+      # 1. Download our code to the test server
+      - name: Checkout code
+        uses: actions/checkout@v3
+
+      # 2. Build the Docker image (fake build)
+      - name: Build an image from Dockerfile
+        run: docker build -t my-vulnerable-app .
+
+      # 3. RUN THE SCANNER (Trivy)
+      - name: Run Trivy vulnerability scanner
+        uses: aquasecurity/trivy-action@master
+        with:
+          image-ref: 'my-vulnerable-app'
+          format: 'table'
+          # This is crucial: Exit code 1 means "Fail the pipeline if you find bad stuff"
+          exit-code: '1'
+          ignore-unfixed: true
+          severity: 'CRITICAL,HIGH'
